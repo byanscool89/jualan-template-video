@@ -1,0 +1,277 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile for a registered febyandev user including role metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin allowlist document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "VideoTemplate": {
+      "title": "VideoTemplate",
+      "description": "Editable video template sold on febyandev storefront.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Jedag Jedug", "Lirik Lagu", "Retro VHS", "Ucapan & Kenangan", "Promo Bisnis"]
+        },
+        "price": {
+          "type": "number"
+        },
+        "originalPrice": {
+          "type": "number"
+        },
+        "salesCount": {
+          "type": "number"
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["4:3", "9:16", "16:9", "1:1"]
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "fps": {
+          "type": "number"
+        },
+        "songTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "artist": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "audioUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "audioStartSec": {
+          "type": "number"
+        },
+        "bpm": {
+          "type": "number"
+        },
+        "effectPreset": {
+          "type": "string",
+          "enum": ["apple-ui-aesthetic", "jedag-jedug", "retro-vhs", "polaroid-90s", "kinetic-cassette", "film-warm"]
+        },
+        "coverImage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "subtitle",
+        "category",
+        "price",
+        "originalPrice",
+        "salesCount",
+        "createdAtMs",
+        "aspectRatio",
+        "durationSec",
+        "fps",
+        "songTitle",
+        "artist",
+        "audioUrl",
+        "audioStartSec",
+        "bpm",
+        "effectPreset",
+        "coverImage",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "QRIS checkout transaction record linking buyer to purchased template IDs.",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64
+        },
+        "buyerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "buyerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "buyerEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "buyerWhatsapp": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24
+        },
+        "templateIds": {
+          "type": "array"
+        },
+        "templateTitles": {
+          "type": "array"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "qrisReference": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "paid", "cancelled"]
+        },
+        "paidAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderCode",
+        "buyerUid",
+        "buyerName",
+        "buyerEmail",
+        "buyerWhatsapp",
+        "templateIds",
+        "templateTitles",
+        "totalAmount",
+        "qrisReference",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile isolated to the account owner and admins."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin registry keyed by UID."
+    },
+    "/templates/{templateId}": {
+      "schema": { "$ref": "#/entities/VideoTemplate" },
+      "description": "Publicly browsable video templates manageable exclusively by admins."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "QRIS order records readable by owner or admin; payment status manageable via strict state transitions."
+    }
+  }
+}

@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #f4efe4;
+    color: #1c1917;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid #c84312;
+    outline-offset: 2px;
+  }
+}
+
+.retro-paper-bg {
+  background-color: #f4efe4;
+  background-image: radial-gradient(rgba(28, 25, 23, 0.08) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+.retro-card {
+  background-color: #fffdf8;
+  border: 2px solid #1c1917;
+  box-shadow: 4px 4px 0 #1c1917;
+}
+
+.retro-card-sm {
+  background-color: #fffdf8;
+  border: 2px solid #1c1917;
+  box-shadow: 3px 3px 0 #1c1917;
+}
+
+.retro-btn-primary {
+  background-color: #c84312;
+  color: #fffdf8;
+  border: 2px solid #1c1917;
+  box-shadow: 3px 3px 0 #1c1917;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.retro-btn-primary:hover:not(:disabled) {
+  background-color: #a8350b;
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 #1c1917;
+}
+
+.retro-btn-primary:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #1c1917;
+}
+
+.retro-btn-secondary {
+  background-color: #fffdf8;
+  color: #1c1917;
+  border: 2px solid #1c1917;
+  box-shadow: 3px 3px 0 #1c1917;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.retro-btn-secondary:hover:not(:disabled) {
+  background-color: #ebe3d2;
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 #1c1917;
+}
+
+.retro-btn-teal {
+  background-color: #0f6e68;
+  color: #fffdf8;
+  border: 2px solid #1c1917;
+  box-shadow: 3px 3px 0 #1c1917;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.retro-btn-teal:hover:not(:disabled) {
+  background-color: #0b5752;
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 #1c1917;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

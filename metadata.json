@@ -1,0 +1,6 @@
+{
+  "name": "Kinetik Frame",
+  "description": "Toko template video sinematik dan motion graphics 4K untuk After Effects, Premiere Pro, DaVinci Resolve, dan CapCut.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

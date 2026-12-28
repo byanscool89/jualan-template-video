@@ -1,0 +1,231 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'febyanputrah14@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        isBootstrappedAdmin() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && data.role in ['user', 'admin']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && data.grantedAt is timestamp;
+    }
+
+    function isValidVideoTemplate(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'subtitle', 'category', 'price', 'originalPrice',
+          'salesCount', 'createdAtMs', 'aspectRatio', 'durationSec', 'fps',
+          'songTitle', 'artist', 'audioUrl', 'audioStartSec', 'bpm',
+          'effectPreset', 'coverImage', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'subtitle', 'category', 'price', 'originalPrice',
+          'salesCount', 'createdAtMs', 'aspectRatio', 'durationSec', 'fps',
+          'songTitle', 'artist', 'audioUrl', 'audioStartSec', 'bpm',
+          'effectPreset', 'coverImage', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.subtitle is string && data.subtitle.size() >= 2 && data.subtitle.size() <= 240
+        && data.category in ['Jedag Jedug', 'Lirik Lagu', 'Retro VHS', 'Ucapan & Kenangan', 'Promo Bisnis']
+        && data.price is number && data.price >= 0 && data.price <= 50000000
+        && data.originalPrice is number && data.originalPrice >= data.price && data.originalPrice <= 100000000
+        && data.salesCount is number && data.salesCount >= 0 && data.salesCount <= 10000000
+        && data.createdAtMs is number && data.createdAtMs > 0
+        && data.aspectRatio in ['4:3', '9:16', '16:9', '1:1']
+        && data.durationSec is number && data.durationSec >= 5 && data.durationSec <= 600
+        && data.fps is number && data.fps >= 24 && data.fps <= 60
+        && data.songTitle is string && data.songTitle.size() >= 1 && data.songTitle.size() <= 120
+        && data.artist is string && data.artist.size() >= 1 && data.artist.size() <= 100
+        && data.audioUrl is string && data.audioUrl.size() <= 500
+        && data.audioStartSec is number && data.audioStartSec >= 0 && data.audioStartSec <= 600
+        && data.bpm is number && data.bpm >= 60 && data.bpm <= 220
+        && data.effectPreset in ['apple-ui-aesthetic', 'jedag-jedug', 'retro-vhs', 'polaroid-90s', 'kinetic-cassette', 'film-warm']
+        && data.coverImage is string && data.coverImage.size() >= 1 && data.coverImage.size() <= 500
+        && isValidId(data.createdByUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderRecord(data) {
+      return data.keys().hasAll([
+          'orderCode', 'buyerUid', 'buyerName', 'buyerEmail', 'buyerWhatsapp',
+          'templateIds', 'templateTitles', 'totalAmount', 'qrisReference',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderCode', 'buyerUid', 'buyerName', 'buyerEmail', 'buyerWhatsapp',
+          'templateIds', 'templateTitles', 'totalAmount', 'qrisReference',
+          'status', 'paidAt', 'createdAt', 'updatedAt'
+        ])
+        && data.orderCode is string && data.orderCode.size() >= 4 && data.orderCode.size() <= 64
+        && isValidId(data.buyerUid)
+        && data.buyerName is string && data.buyerName.size() >= 2 && data.buyerName.size() <= 80
+        && data.buyerEmail is string && data.buyerEmail.size() >= 3 && data.buyerEmail.size() <= 120
+        && data.buyerWhatsapp is string && data.buyerWhatsapp.size() >= 6 && data.buyerWhatsapp.size() <= 24
+        && data.templateIds is list && data.templateIds.size() >= 1 && data.templateIds.size() <= 20
+        && data.templateIds[0] is string && data.templateIds[0].size() <= 128
+        && data.templateTitles is list && data.templateTitles.size() >= 1 && data.templateTitles.size() <= 20
+        && data.templateTitles[0] is string && data.templateTitles[0].size() <= 120
+        && data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 500000000
+        && data.qrisReference is string && data.qrisReference.size() >= 6 && data.qrisReference.size() <= 120
+        && data.status in ['pending', 'paid', 'cancelled']
+        && (!('paidAt' in data) || data.paidAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && isOwner(userId)
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (incoming().role == 'user' || (incoming().role == 'admin' && isBootstrappedAdmin()));
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidAdminRecord(incoming())
+        && incoming().uid == userId
+        && incoming().grantedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidAdminRecord(incoming())
+        && incoming().uid == existing().uid
+        && incoming().grantedAt == existing().grantedAt
+        && isAdmin();
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /templates/{templateId} {
+      allow get: if isValidId(templateId);
+      allow list: if true;
+      allow create: if isVerifiedUser()
+        && isValidId(templateId)
+        && isValidVideoTemplate(incoming())
+        && incoming().id == templateId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(templateId)
+        && isValidVideoTemplate(incoming())
+        && incoming().id == existing().id
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if isValidId(templateId) && isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (
+        isAdmin() ||
+        (isSignedIn() && existing().buyerUid == request.auth.uid)
+      );
+      allow list: if isAdmin() || (
+        isSignedIn() && resource.data.buyerUid == request.auth.uid
+      );
+      allow create: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidOrderRecord(incoming())
+        && incoming().buyerUid == request.auth.uid
+        && incoming().status == 'pending'
+        && !('paidAt' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidOrderRecord(incoming())
+        && incoming().orderCode == existing().orderCode
+        && incoming().buyerUid == existing().buyerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().buyerUid == request.auth.uid
+            && existing().status == 'pending'
+            && incoming().status == 'paid'
+            && incoming().paidAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paidAt', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+  }
+}
